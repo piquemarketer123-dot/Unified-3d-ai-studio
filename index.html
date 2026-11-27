@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unified 3D AI Studio</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background-color: #11131a;
+        color: #f0f4f8;
+      }
+      #canvas-container {
+        width: 100vw;
+        height: 100vh;
+      }
+      #studio-panel {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        width: 340px;
+        max-height: 94vh;
+        overflow-y: auto;
+        background: rgba(20, 24, 34, 0.94);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+        z-index: 10;
+      }
+      h2 {
+        margin: 0 0 4px 0;
+        font-size: 16px;
+        color: #00ff88;
+        letter-spacing: 0.6px;
+      }
+      .subtitle {
+        font-size: 12px;
+        color: #9aa5b1;
+        margin-bottom: 12px;
+      }
+      .section-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #9aa5b1;
+        margin: 12px 0 6px 0;
+        font-weight: 700;
+      }
+      .control-group {
+        margin-bottom: 10px;
+      }
+      input[type="text"], input[type="password"], select {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 7px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: #10141e;
+        color: #f0f4f8;
+        font-size: 12px;
+        margin-bottom: 8px;
+      }
+      button, label.upload-btn, a.download-btn {
+        display: block;
+        width: 100%;
+        text-align: center;
+        text-decoration: none;
+        background: #252b3d;
+        color: #e4e7eb;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        padding: 9px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s, background 0.2s;
+      }
+      button:hover, label.upload-btn:hover, a.download-btn:hover {
+        opacity: 0.92;
+      }
+      .primary-ai-btn {
+        background: linear-gradient(135deg, #00c853, #009624);
+        color: #ffffff;
+        border: none;
+      }
+      .img-ai-btn {
+        background: linear-gradient(135deg, #7c4dff, #536dfe);
+        color: #ffffff;
+        border: none;
+      }
+      label.upload-btn.blue {
+        background: linear-gradient(135deg, #007acc, #005fa3);
+        color: white;
+        border: none;
+      }
+      .danger-btn {
+        background: #3a1d24;
+        color: #ff6b81;
+        border: 1px solid rgba(255, 107, 129, 0.35);
+      }
+      a.download-btn {
+        background: #182624;
+        color: #00ff88;
+        border: 1px solid rgba(0, 255, 136, 0.35);
+        margin-top: 8px;
+        display: none;
+      }
+      input[type="file"] {
+        display: none;
+      }
+      .btn-row {
+        display: flex;
+        gap: 8px;
+      }
+      button.active {
+        background: #00ff88;
+        color: #11131a;
+      }
+      #metadata-box {
+        background: #10141e;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        padding: 10px;
+        font-size: 11px;
+        line-height: 1.5;
+        color: #cbd2d9;
+        word-break: break-all;
+      }
+      .status-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #00ff88;
+        margin-right: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="studio-panel">
+      <h2>3D AI STUDIO PRO</h2>
+      <div class="subtitle"><span class="status-dot"></span>Text-to-3D • Image-to-3D • WebGL</div>
+
+      <div class="section-title">Cloud AI Key (Optional)</div>
+      <div class="control-group">
+        <input type="password" id="hf-token" placeholder="Paste Hugging Face hf_... token (optional)" />
+      </div>
+
+      <div class="section-title">1. Text-to-3D AI Generator</div>
+      <div class="control-group">
+        <input type="text" id="ai-prompt" placeholder="Try: futuristic sphere, sci-fi ring, pillar..." />
+        <button id="generate-btn" class="primary-ai-btn">Generate Text-to-3D</button>
+      </div>
+
+      <div class="section-title">2. Image-to-3D AI Converter</div>
+      <div class="control-group">
+        <label class="upload-btn img-ai-btn" for="image-to-3d-upload">
+          + Upload 2D Image (.png / .jpg) -> 3D
+        </label>
+        <input type="file" id="image-to-3d-upload" accept="image/png,image/jpeg,image/webp" />
+      </div>
+
+      <div class="section-title">3. Local 3D & Asset Library</div>
+      <div class="control-group">
+        <label class="upload-btn blue" for="model-upload">
+          + Upload Local 3D (.glb / .gltf / .obj)
+        </label>
+        <input type="file" id="model-upload" accept=".glb,.gltf,.obj" />
+      </div>
+      <div class="control-group">
+        <select id="saved-models-select">
+          <option value="">-- Load Saved Server Asset --</option>
+        </select>
+        <button id="delete-model-btn" class="danger-btn">Delete Selected Asset</button>
+      </div>
+
+      <div class="section-title">4. Studio Lighting & Environment</div>
+      <div class="control-group">
+        <select id="lighting-preset">
+          <option value="cyber">Lighting: Cyber Neon (Green / Blue)</option>
+          <option value="studio">Lighting: Clean Studio White</option>
+          <option value="sunset">Lighting: Warm Golden Rim</option>
+        </select>
+        <select id="bg-preset">
+          <option value="0x161923">Background: Deep Slate</option>
+          <option value="0x090b10">Background: Pitch Obsidian</option>
+          <option value="0x1e293b">Background: Studio Charcoal</option>
+          <option value="0xdbeafe">Background: Soft Daylight</option>
+        </select>
+      </div>
+
+      <div class="section-title">5. Viewport Controls</div>
+      <div class="control-group btn-row">
+        <button id="toggle-rotate" class="active">Auto-Rotate: ON</button>
+        <button id="toggle-wireframe">Wireframe: OFF</button>
+      </div>
+
+      <div id="metadata-box">
+        <strong>Active Asset:</strong> Default Calibration Cube<br />
+        <strong>Controls:</strong> Left-drag orbit • Scroll zoom • Right-drag pan
+      </div>
+      <a id="download-link" class="download-btn" href="#" download>Download Active .GLB Asset</a>
+    </div>
+
+    <div id="canvas-container"></div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
